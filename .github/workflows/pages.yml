@@ -24,7 +24,6 @@ jobs:
           mkdir _site
           cp -r index.html logo.svg src _site/
           touch _site/.nojekyll
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
   deploy:

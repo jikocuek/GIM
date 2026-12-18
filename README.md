@@ -35,8 +35,10 @@ python3 -m http.server 8080   # lalu buka http://localhost:8080
 
 ## Deploy ke GitHub Pages
 1. Buat repo baru di GitHub dan push seluruh isi folder ini ke branch `main`.
-2. Buka **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Workflow `.github/workflows/pages.yml` akan otomatis cek sintaks & publish. Link game muncul di tab **Actions**.
+2. **Wajib:** buka **Settings → Pages → Build and deployment → Source: GitHub Actions** (aktifkan Pages dulu).
+3. Jalankan ulang workflow (tab **Actions → Run workflow**) atau push lagi. Link game muncul di job *deploy*.
+
+> Error `Get Pages site failed ... Not Found` artinya langkah 2 belum dilakukan.
 
 ```bash
 git init && git add . && git commit -m "Warnet Nusantara"
