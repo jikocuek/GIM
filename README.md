@@ -59,3 +59,16 @@ Butuh internet saat pertama dibuka (three.js dimuat dari CDN jsDelivr, font dari
 
 ## Lisensi
 MIT
+
+## Android (APK native)
+Folder `android/` berisi aplikasi Android native (Java + WebView, `WebViewAssetLoader`) yang membungkus game ini: landscape penuh, layar menyala, tombol Back = jeda.
+
+**Build lewat GitHub Actions (paling mudah):** push ke `main` → tab **Actions → Build APK Android** → unduh artifact `warnet-nusantara-apk`. Workflow otomatis membundel three.js sehingga game jalan offline.
+
+**Build lokal** (JDK 17 + Android SDK + Gradle 8.9+):
+```bash
+cd android
+# opsional offline: salin three.module.js & three.core.js (three@0.187.0) ke android/vendor/ dan ubah importmap di index.html ke ./vendor/three.module.js
+gradle assembleRelease
+# hasil: android/app/build/outputs/apk/release/app-release.apk
+```

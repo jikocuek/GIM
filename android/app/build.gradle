@@ -1,0 +1,43 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'id.warnet.nusantara'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'id.warnet.nusantara'
+        minSdk 26
+        targetSdk 35
+        versionCode 2
+        versionName '1.1.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug   // APK siap install tanpa keystore sendiri
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
+
+// Satu sumber: file web di root repo disalin ke assets/www saat build.
+def wwwDir = layout.buildDirectory.dir('generated/www')
+tasks.register('syncWww', Sync) {
+    from("${rootDir}/../index.html")
+    from("${rootDir}/../logo.svg")
+    from("${rootDir}/../src") { into 'src' }
+    from("${rootDir}/vendor") { into 'vendor'; exclude '.gitkeep' }
+    into wwwDir.map { it.dir('www') }
+}
+android.sourceSets.main.assets.srcDir(wwwDir)
+tasks.matching { it.name.startsWith('merge') && it.name.endsWith('Assets') }.configureEach { dependsOn 'syncWww' }

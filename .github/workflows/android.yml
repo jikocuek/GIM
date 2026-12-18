@@ -1,0 +1,29 @@
+name: Build APK Android
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.14.3 }
+      - name: Bundel three.js agar game jalan offline
+        run: |
+          npm pack three@0.187.0 --silent
+          tar xzf three-0.187.0.tgz
+          cp package/build/three.module.js package/build/three.core.js android/vendor/
+          sed -i 's#https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js#./vendor/three.module.js#' index.html
+          grep -c vendor/three index.html
+      - name: Build APK
+        working-directory: android
+        run: gradle assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: warnet-nusantara-apk
+          path: android/app/build/outputs/apk/release/*.apk
