@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b1020">
+<title>Warnet Nusantara — Game 3D Warnet Indonesia</title>
+<link rel="icon" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#e11d2e;--gold:#ffc83d;--glass:rgba(14,18,38,.58);--line:rgba(255,255,255,.15);font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1020;color:#fff;touch-action:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hidden{display:none!important}
+.glass{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.btn{font:inherit;font-weight:800;font-size:15px;color:#fff;border:1px solid var(--line);background:rgba(255,255,255,.1);padding:12px 20px;border-radius:14px;cursor:pointer;transition:transform .12s,background .2s,box-shadow .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{background:rgba(255,255,255,.2);transform:translateY(-2px)}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:linear-gradient(135deg,#ff4d5a,#c20f26);border:0;box-shadow:0 8px 22px rgba(225,29,46,.45)}
+.btn.gold{background:linear-gradient(135deg,#ffd75e,#ff9f1c);color:#3a2300;border:0;box-shadow:0 8px 22px rgba(255,159,28,.35)}
+.btn:disabled{opacity:.45;pointer-events:none}
+.btn.sm{padding:8px 14px;font-size:13px;border-radius:12px}
+/* screens */
+.scr{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);z-index:20}
+.scr.dim{background:rgba(5,8,20,.55)}
+#menu{justify-content:flex-start;padding-left:max(6vw,env(safe-area-inset-left));background:linear-gradient(90deg,rgba(8,10,25,.9),rgba(8,10,25,.25) 62%,transparent)}
+.menuBox{width:min(360px,88vw);display:flex;flex-direction:column;gap:10px}
+.logo{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.logo img{width:clamp(64px,16vh,110px);filter:drop-shadow(0 8px 18px rgba(225,29,46,.55));animation:fl 3.2s ease-in-out infinite}
+.logo h1{margin:0;font-size:clamp(26px,7vh,46px);line-height:.95;font-weight:800;letter-spacing:-1px}
+.logo h1 span{display:block;background:linear-gradient(90deg,#ffd75e,#ff7a45);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{margin:0 0 6px;opacity:.8;font-size:13px;font-weight:500}
+@keyframes fl{50%{transform:translateY(-6px)}}
+.card{width:min(560px,92vw);max-height:90vh;overflow:auto;padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0 0 4px;font-size:22px;font-weight:800}
+.card p,.card li{font-size:14px;line-height:1.5;margin:0;opacity:.92}
+.card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>.btn{flex:1}
+.set{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:8px 12px;font-size:14px;font-weight:700}
+input[type=range]{accent-color:var(--gold);width:100%}
+select{font:inherit;padding:8px;border-radius:10px;background:#1a2040;color:#fff;border:1px solid var(--line)}
+kbd{background:rgba(255,255,255,.18);padding:1px 7px;border-radius:6px;font:700 12px inherit;border:1px solid var(--line)}
+.stat{display:flex;justify-content:space-between;font-size:15px;font-weight:700;padding:6px 0;border-bottom:1px solid var(--line)}
+.stat b{color:var(--gold)}
+.item{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px 12px;background:rgba(255,255,255,.07);border-radius:14px}
+.item .e{font-size:30px;text-align:center}.item h3{margin:0;font-size:15px}.item small{opacity:.75;font-size:12px}
+.pips{display:flex;gap:4px;margin-top:4px}.pips i{width:16px;height:5px;border-radius:3px;background:rgba(255,255,255,.2)}.pips i.on{background:var(--gold)}
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+#hud .glass{pointer-events:auto}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pill{padding:8px 14px;font-weight:800;font-size:15px;display:flex;gap:8px;align-items:center}
+.pill b{color:var(--gold)}
+#center{display:flex;flex-direction:column;gap:6px;align-items:center;min-width:190px;padding:8px 14px;font-weight:800;font-size:13px}
+#timebar{width:100%;height:7px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden}
+#timeFill{height:100%;width:0;background:linear-gradient(90deg,#ffd75e,#ff4d5a)}
+.ib{width:44px;height:44px;padding:0;font-size:18px;background:var(--glass)}
+#prompt{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 18px;display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px;max-width:70vw;pointer-events:none!important}
+#hold{position:absolute;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:6px 14px;font-weight:800;font-size:14px;pointer-events:none!important}
+#cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+#toasts{position:absolute;left:50%;top:78px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center}
+.toast{padding:9px 16px;font-weight:700;font-size:14px;text-align:center;max-width:80vw;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(-8px)}}
+#fx,#labels{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}
+.bub{position:absolute;left:0;top:0;background:#fff;color:#111;border-radius:14px;padding:4px 9px 6px;font-size:22px;line-height:1.1;box-shadow:0 4px 14px rgba(0,0,0,.35);text-align:center;will-change:transform}
+.bub i{display:block;height:4px;border-radius:3px;background:#2ecc71;margin-top:3px}
+.fl{position:absolute;font-weight:800;font-size:20px;color:#ffe27a;text-shadow:0 2px 6px #000;animation:up 1.3s ease-out forwards}
+@keyframes up{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-70px);opacity:0}}
+/* touch controls */
+#touch{position:fixed;inset:0;z-index:11;pointer-events:none}
+#joy{position:absolute;width:120px;height:120px;margin:-60px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);display:none}
+#knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(255,255,255,.45)}
+#act{position:absolute;right:calc(28px + env(safe-area-inset-right));bottom:calc(28px + env(safe-area-inset-bottom));width:84px;height:84px;border-radius:50%;font-size:30px;pointer-events:auto;padding:0}
+body:not(.touch) #touch,body:not(.touch) .touchonly{display:none}
+body.touch .deskonly{display:none}
+#rotate{position:fixed;inset:0;z-index:99;background:#0b1020;display:none;flex-direction:column;gap:14px;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:18px}
+#rotate span{font-size:60px;animation:rot 2s ease-in-out infinite}
+@keyframes rot{50%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse){#rotate{display:flex}}
+@media (max-height:430px){.card{padding:14px 18px;gap:8px}.btn{padding:9px 16px}.menuBox{gap:7px}.item{padding:6px 10px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="labels"></div><div id="fx"></div>
+
+<div id="hud" class="hidden">
+  <div class="top">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="glass pill">💰 <b id="money">Rp0</b></div>
+      <div class="glass pill" id="rep" style="color:var(--gold)"></div>
+    </div>
+    <div class="glass" id="center"><div id="dayNo">Hari 1</div><div id="timebar"><div id="timeFill"></div></div></div>
+    <div class="row" style="flex:none;flex-wrap:nowrap">
+      <button class="btn glass ib" id="btnShop" title="Toko (U)">🛒</button>
+      <button class="btn glass ib" id="btnPause" title="Jeda (P)">⏸</button>
+    </div>
+  </div>
+  <div id="cross" class="deskonly"></div>
+  <div id="toasts"></div>
+  <div id="hold" class="glass hidden"></div>
+  <div id="prompt" class="glass hidden"><kbd class="deskonly">E</kbd><span id="pText"></span></div>
+</div>
+<div id="touch" class="hidden"><div id="joy"><div id="knob"></div></div><button class="btn primary" id="act">✋</button></div>
+
+<div id="menu" class="scr">
+  <div class="menuBox">
+    <div class="logo"><img src="logo.svg" alt="Logo Warnet Nusantara"><h1>WARNET<span>NUSANTARA</span></h1></div>
+    <p class="tag">Kelola warnet kampung. Layani gamer, antar Indomie, jaga rating bintang 5!</p>
+    <button class="btn primary" id="bPlay">▶ Mulai Main</button>
+    <button class="btn" id="bNew">🔄 Game Baru</button>
+    <button class="btn" id="bHow">📖 Cara Main</button>
+    <button class="btn" id="bSet">⚙️ Pengaturan</button>
+  </div>
+</div>
+
+<div id="how" class="scr dim hidden"><div class="card glass">
+  <h2>📖 Cara Main</h2>
+  <p>Kamu penjaga <b>Warnet Nusantara</b>. Layani pelanggan sampai warnet tutup, kumpulkan uang, lalu upgrade warnetmu.</p>
+  <ul>
+    <li>👥 Pelanggan masuk, duduk di PC, dan main. Selesai main mereka antre di kasir 💰 — dekati & terima bayaran.</li>
+    <li>⚠️ PC <b>lag</b>? Dekati pelanggannya lalu perbaiki sebelum mereka marah.</li>
+    <li>🍜🧊☕ Pelanggan memesan makanan. Ambil di <b>dapur</b> (kiri depan), bawa, lalu antar ke pelanggan. Satu item sekali bawa.</li>
+    <li>🛒 Buka <b>Toko</b> untuk beli PC, kipas/AC, internet fiber, dan neon. Biaya listrik & sewa dipotong tiap akhir hari.</li>
+    <li class="deskonly"><kbd>W A S D</kbd> jalan · Mouse lihat · <kbd>Shift</kbd> lari · <kbd>E</kbd>/klik aksi · <kbd>U</kbd> toko · <kbd>P</kbd> jeda</li>
+    <li class="touchonly">Geser kiri = jalan · geser kanan = lihat sekitar · tombol ✋ = aksi.</li>
+  </ul>
+  <button class="btn primary back">Mengerti!</button>
+</div></div>
+
+<div id="settings" class="scr dim hidden"><div class="card glass">
+  <h2>⚙️ Pengaturan</h2>
+  <div class="set"><span>🎵 Musik</span><input type="range" id="sM" min="0" max="1" step=".05"></div>
+  <div class="set"><span>🔊 Efek suara</span><input type="range" id="sS" min="0" max="1" step=".05"></div>
+  <div class="set"><span>🖱️ Sensitivitas</span><input type="range" id="sSens" min=".4" max="2.2" step=".1"></div>
+  <div class="set"><span>🎨 Grafis</span><select id="sHQ"><option value="1">Tinggi</option><option value="0">Hemat baterai</option></select></div>
+  <div class="row"><button class="btn" id="bFS">⛶ Layar Penuh</button><button class="btn primary back">Selesai</button></div>
+</div></div>
+
+<div id="pause" class="scr dim hidden"><div class="card glass" style="width:min(340px,90vw)">
+  <h2>⏸ Jeda</h2>
+  <button class="btn primary" id="bResume">▶ Lanjut</button>
+  <button class="btn" id="bSet2">⚙️ Pengaturan</button>
+  <button class="btn" id="bHow2">📖 Cara Main</button>
+  <button class="btn" id="bQuit">🏠 Menu Utama</button>
+</div></div>
+
+<div id="shop" class="scr dim hidden"><div class="card glass">
+  <h2>🛒 Toko Upgrade <span style="float:right;color:var(--gold)" id="shopMoney"></span></h2>
+  <div id="shopList" style="display:flex;flex-direction:column;gap:8px"></div>
+  <button class="btn primary" id="bShopClose">Kembali ke warnet</button>
+</div></div>
+
+<div id="summary" class="scr dim hidden"><div class="card glass" style="width:min(430px,92vw)">
+  <h2 id="sumTitle">🔔 Warnet Tutup!</h2>
+  <div id="sumList"></div>
+  <button class="btn gold" id="bNext">Hari berikutnya ➜</button>
+</div></div>
+
+<div id="rotate"><span>📱</span>Putar HP ke mode landscape<br><small style="opacity:.7;font-weight:500">Game ini dimainkan secara mendatar</small></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
